@@ -1,0 +1,29 @@
+apiVersion: argocd.io/v1alpha1
+kind: Application
+metadata:
+  name: mysql
+  namespace: expense
+  annotations: 
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  project: default
+  source:
+    repoURL: 
+    targetRevision: main # git branch
+    path: .
+    helm:
+      releaseName: mysql #Chart.yaml.name
+      valueFiles:
+        -  values.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy: 
+    automated: 
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ApplyOutOfSync=true
+      - ServerSideApply=true
+      - PruneLast=true
